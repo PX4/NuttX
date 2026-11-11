@@ -223,6 +223,17 @@ static const char *g_white_prefix[] =
   "Http",    /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
   "Disk",    /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
   "Xedge",   /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
+
+  /* Ref:  arch/arm/src/rzv2h */
+
+  "R_IOPORT_",
+  "R_SCI_B_UART_",
+  "R_FSP_",
+  "RCR",
+  "R_BSP",
+  "R_CPG",
+  "RSP_INT_STSn",
+
   NULL
 };
 
