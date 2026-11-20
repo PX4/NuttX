@@ -57,6 +57,10 @@ if(CONFIG_RZV2H_QSPI)
   list(APPEND SRCS rzv2h_qspi.c)
 endif()
 
+if(CONFIG_RZV2H_RTC)
+  list(APPEND SRCS rzv2h_rtc.c)
+endif()
+
 if(CONFIG_ARM_MPU AND NOT CONFIG_BUILD_PROTECTED)
   list(APPEND SRCS ${CMAKE_CURRENT_LIST_DIR}/../armv7-r/arm_mpu.c)
 endif()

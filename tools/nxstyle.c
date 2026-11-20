@@ -238,6 +238,7 @@ static const char *g_white_prefix[] =
   "R_CPG",
   "R_XSPI_",
   "RSP_INT_STSn",
+  "R_RTC",
 
   NULL
 };
