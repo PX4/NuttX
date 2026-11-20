@@ -242,6 +242,7 @@ static const char *g_white_prefix[] =
   "R_MHU_B_NS_",
   "R_GPIO",
   "R_SPI_B_",
+  "R_ADC_E_",
 
   NULL
 };
