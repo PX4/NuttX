@@ -240,6 +240,7 @@ static const char *g_white_prefix[] =
   "RSP_INT_STSn",
   "R_RTC",
   "R_MHU_B_NS_",
+  "R_GPIO",
 
   NULL
 };

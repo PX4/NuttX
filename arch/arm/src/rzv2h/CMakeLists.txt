@@ -64,6 +64,11 @@ endif()
 if(CONFIG_RZV2H_RPTUN)
   list(APPEND SRCS rzv2h_rptun.c)
 endif()
+
+if(CONFIG_RZV2H_GBETH)
+  list(APPEND SRCS rzv2h_gbeth.c)
+endif()
+
 if(CONFIG_ARM_MPU AND NOT CONFIG_BUILD_PROTECTED)
   list(APPEND SRCS ${CMAKE_CURRENT_LIST_DIR}/../armv7-r/arm_mpu.c)
 endif()
