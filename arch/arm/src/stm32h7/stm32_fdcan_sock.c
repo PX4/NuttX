@@ -128,6 +128,15 @@
 #  define NUM_TX_FIFO       32 /* 32 elements max for TX FIFO */
 #endif
 
+/* Message RAM of one interface: 128 standard filters (1 word), 128
+ * extended filters (2 words), RX FIFO0 and the TX FIFO.
+ */
+
+#if 128 + 2 * 128 + (NUM_RX_FIFO0 + NUM_TX_FIFO) * FIFO_ELEMENT_SIZE > \
+    CANRAM_WORDS / 2
+#  error "FDCAN message RAM layout does not fit"
+#endif
+
 /* Intermediate message buffering *******************************************/
 
 #define POOL_SIZE           1
@@ -2239,7 +2248,7 @@ int fdcan_initialize(struct fdcan_driver_s *priv)
   regval = (n_extid << FDCAN_XIDFC_LSE_SHIFT) & FDCAN_XIDFC_LSE_MASK;
   regval |= ram_offset << FDCAN_XIDFC_FLESA_SHIFT;
   putreg32(regval, priv->base + STM32_FDCAN_XIDFC_OFFSET);
-  ram_offset += n_extid;
+  ram_offset += 2 * n_extid;  /* Extended filter elements are 2 words */
 
   /* Set size of each element in the Rx/Tx buffers and FIFOs */
 
