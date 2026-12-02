@@ -1131,6 +1131,12 @@ static void fdcan_receive_work(void *arg)
   if ((*rxfns & FDCAN_RXF0S_RF0L) != 0)
     {
       NETDEV_RXERRORS(&priv->dev);
+#ifndef CONFIG_NET_CAN_ERRORS
+      /* Without error frames nothing else clears the flag */
+
+      putreg32((fifo_id == 0) ? FDCAN_IR_RF0L : FDCAN_IR_RF1L,
+               priv->base + STM32_FDCAN_IR_OFFSET);
+#endif
     }
 
   /* Check number of elements available (fill level) */
@@ -1164,6 +1170,8 @@ static void fdcan_receive_work(void *arg)
 
           struct canfd_frame *frame = (struct canfd_frame *)priv->rx_pool;
 
+          memset(frame, 0, sizeof(*frame));
+
           if (rf->header.id.xtd)
             {
               frame->can_id  = CAN_EFF_MASK & rf->header.id.extid;
@@ -1180,6 +1188,16 @@ static void fdcan_receive_work(void *arg)
             }
 
           frame->len = g_can_dlc_to_len[rf->header.dlc];
+
+          if (rf->header.brs)
+            {
+              frame->flags |= CANFD_BRS;
+            }
+
+          if (rf->header.id.esi)
+            {
+              frame->flags |= CANFD_ESI;
+            }
 
           uint32_t *frame_data_word = (uint32_t *)&frame->data[0];
 
@@ -1205,6 +1223,8 @@ static void fdcan_receive_work(void *arg)
           /* CAN 2.0 Frame */
 
           struct can_frame *frame = (struct can_frame *)priv->rx_pool;
+
+          memset(frame, 0, sizeof(*frame));
 
           if (rf->header.id.xtd)
             {
@@ -1261,13 +1281,15 @@ static void fdcan_receive_work(void *arg)
   fdcan_check_errors(priv);
 
 #ifdef CONFIG_NET_CAN_ERRORS
-          uint32_t regval;
+  uint32_t regval;
 
-          /* Turning back on all configured RX error interrupts */
+  /* Turning back on all configured RX error interrupts.  A frame was
+   * received, so report protocol errors again too.
+   */
 
-          regval = getreg32(priv->base + STM32_FDCAN_IE_OFFSET);
-          regval |= FDCAN_RXERR_INTS;
-          putreg32(regval, priv->base + STM32_FDCAN_IE_OFFSET);
+  regval = getreg32(priv->base + STM32_FDCAN_IE_OFFSET);
+  regval |= FDCAN_RXERR_INTS | FDCAN_IE_PEAE | FDCAN_IE_PEDE;
+  putreg32(regval, priv->base + STM32_FDCAN_IE_OFFSET);
 #endif
 
   leave_critical_section(flags);
@@ -2967,6 +2989,8 @@ static void fdcan_error(struct fdcan_driver_s *priv, uint32_t status,
       nerr("ERROR: errbits = %lx" PRIx16 "\n", errbits);
 
       /* Copy frame */
+
+      memset(frame, 0, sizeof(*frame));
 
       frame->can_id  = errbits;
       frame->can_dlc = CAN_ERR_DLC;
