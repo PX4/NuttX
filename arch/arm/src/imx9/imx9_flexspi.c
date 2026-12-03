@@ -33,7 +33,7 @@
 #include <string.h>
 #include <errno.h>
 #include <assert.h>
-#include <nuttx/debug.h>
+#include <debug.h>
 
 #include <arch/board/board.h>
 
