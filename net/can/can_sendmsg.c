@@ -76,6 +76,42 @@ struct send_s
  ****************************************************************************/
 
 /****************************************************************************
+ * Name: can_validate_frame
+ *
+ * Description:
+ *   Validate payload length field of a Classic CAN or CAN FD frame.
+ *
+ ****************************************************************************/
+
+static int can_validate_frame(FAR const void *frame, size_t total_len)
+{
+  if (frame == NULL)
+    {
+      return -EINVAL;
+    }
+
+#ifdef CONFIG_NET_CAN_CANFD
+  if (total_len == CANFD_MTU)
+    {
+      FAR const struct canfd_frame *fdframe =
+        (FAR const struct canfd_frame *)frame;
+
+      return fdframe->len <= CANFD_MAX_DLEN ? OK : -EINVAL;
+    }
+#endif
+
+  if (total_len == CAN_MTU)
+    {
+      FAR const struct can_frame *cframe =
+        (FAR const struct can_frame *)frame;
+
+      return cframe->can_dlc <= CAN_MAX_DLEN ? OK : -EINVAL;
+    }
+
+  return -EINVAL;
+}
+
+/****************************************************************************
  * Name: psock_send_eventhandler
  ****************************************************************************/
 
@@ -233,6 +269,12 @@ ssize_t can_sendmsg(FAR struct socket *psock, FAR struct msghdr *msg,
         {
           return -EINVAL;
         }
+    }
+
+  ret = can_validate_frame(msg->msg_iov->iov_base, msg->msg_iov->iov_len);
+  if (ret < 0)
+    {
+      return ret;
     }
 
   /* Perform the send operation */
