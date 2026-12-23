@@ -223,6 +223,27 @@ static const char *g_white_prefix[] =
   "Http",    /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
   "Disk",    /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
   "Xedge",   /* Ref:  apps/netutils/xedge/BAS/examples/xedge/src/xedge.h */
+
+  /* Ref:  arch/arm/src/rzv2h */
+
+  "R_IOPORT_",
+  "R_SCI_B_UART_",
+  "R_SCI_B_I2C_",
+  "R_RIIC_",
+  "R_CANFD_",
+  "R_FSP_",
+  "R_GPT_",
+  "RCR",
+  "R_BSP",
+  "R_CPG",
+  "R_XSPI_",
+  "RSP_INT_STSn",
+  "R_RTC",
+  "R_MHU_B_NS_",
+  "R_GPIO",
+  "R_SPI_B_",
+  "R_ADC_E_",
+
   NULL
 };
 
@@ -247,6 +268,18 @@ static const char *g_white_suffix[] =
 
 static const char *g_white_content_list[] =
 {
+  /* Ref:  arch/arm/src/rzv2h (Renesas FSP register bitfield union
+   * member, e.g. R_CPG->CPG_CSDIV0_b.DIVCTL3)
+   */
+
+  "CPG_CSDIV0_b",
+
+  /* Ref:  arch/arm/src/rzv2h/rzv2h_qspi.c (Renesas FSP register
+   * bitfield union member)
+   */
+
+  "LIOCTL_b",
+
   /* Ref:
    * nuttx-apps/examples/wamr_module/module_hello.c
    * nuttx-apps/interpreters/wamr/wamr_custom_init.c
