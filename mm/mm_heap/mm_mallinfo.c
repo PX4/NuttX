@@ -133,6 +133,7 @@ struct mallinfo mm_mallinfo(FAR struct mm_heap_s *heap)
 #endif
 
   memset(&info, 0, sizeof(info));
+  mm_free_delaylist(heap);
   mm_foreach(heap, mallinfo_handler, &info);
   info.arena = heap->mm_heapsize;
   info.arena += sizeof(struct mm_heap_s);
@@ -175,6 +176,7 @@ struct mallinfo_task mm_mallinfo_task(FAR struct mm_heap_s *heap,
 
   handle.task = task;
   handle.info = &info;
+  mm_free_delaylist(heap);
   mm_foreach(heap, mallinfo_task_handler, &handle);
 
   return info;
@@ -190,6 +192,7 @@ struct mallinfo_task mm_mallinfo_task(FAR struct mm_heap_s *heap,
 
 size_t mm_heapfree(FAR struct mm_heap_s *heap)
 {
+  mm_free_delaylist(heap);
   return heap->mm_heapsize - heap->mm_curused;
 }
 
@@ -204,6 +207,9 @@ size_t mm_heapfree(FAR struct mm_heap_s *heap)
 size_t mm_heapfree_largest(FAR struct mm_heap_s *heap)
 {
   FAR struct mm_freenode_s *node;
+
+  mm_free_delaylist(heap);
+
   for (node = heap->mm_nodelist[MM_NNODES - 1].blink; node;
        node = node->blink)
     {
